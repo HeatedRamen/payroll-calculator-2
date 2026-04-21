@@ -6,11 +6,9 @@ import java.util.Scanner;
 public class PayrollApp {
     static Scanner input = new Scanner(System.in);
     static Employee[] employees = new Employee[10];
-
+    // Employee array index
+    static int counter = 0;
     public static void main(String[] args) {
-
-        // Employee array index
-        int counter = 0;
 
         // Opening and reading file
         println("Enter the name of the file employee file to process:");
@@ -78,7 +76,23 @@ public class PayrollApp {
     bufWriter.close();
     }
     static void writeJSON(BufferedWriter bufWriter) throws IOException{
-
+    bufWriter.write("[\n");
+    for (int i = 0 ; i < counter ; i++){
+        if(i == counter - 1){
+            bufWriter.write("\t{ \"id\" : " + employees[i].getEmployeeID() +
+                                ", \"name\" : \"" + employees[i].getName() +
+                                "\", \"grossPay\" : " + employees[i].getGrossPay()
+                                + "}\n");
+        }
+        else {
+            bufWriter.write("\t{ \"id\" : " + employees[i].getEmployeeID() +
+                    ", \"name\" : \"" + employees[i].getName() +
+                    "\", \"grossPay\" : " + employees[i].getGrossPay()
+                    + "},\n");
+        }
+    }
+    bufWriter.write("]");
+    bufWriter.close();
     }
 
 }
