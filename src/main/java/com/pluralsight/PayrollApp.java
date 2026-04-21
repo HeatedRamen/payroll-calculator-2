@@ -1,56 +1,84 @@
 package com.pluralsight;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
+import java.util.Scanner;
 
 public class PayrollApp {
-    // throws the exception not being able to find file
-    public static void main(String[] args) throws IOException {
+    static Scanner input = new Scanner(System.in);
+    static Employee[] employees = new Employee[10];
 
-            // Opening and reading the employee file
-            FileReader fileReader = new FileReader("employees.csv");
+    public static void main(String[] args) {
+
+        // Employee array index
+        int counter = 0;
+
+        // Opening and reading file
+        println("Enter the name of the file employee file to process:");
+        String fileName = input.nextLine();
+
+        try {
+            FileReader fileReader = new FileReader(fileName);
             BufferedReader bufReader = new BufferedReader(fileReader);
+            bufReader.readLine(); // Removes Header
             String content = bufReader.readLine();
 
-            // Not really needed but kind of an array to hold all of the employees
-            Employee[] employees = new Employee[10];
-
-            // Array index
-            int counter = 0;
-
             // Loop to go through the entire file
-            while (content != null){
-
+            while (content != null) {
                 // Parsing each line to get the proper information
                 String[] parsedContent = content.split("\\|");
 
-                // Try / catch to handle wrong line input ( I guess just the header, not really needed
-                // as we can just have an extra readLine to skip it
-                try {
-                    employees[counter] = new Employee(
-                            Integer.parseInt(parsedContent[0]),
-                            parsedContent[1],
-                            Double.parseDouble(parsedContent[2]),
-                            Double.parseDouble(parsedContent[3]));
-                    counter++;
-                }
-                catch (NumberFormatException e) {
-                    //println("Header line");
-                }
+                employees[counter] = new Employee(
+                        Integer.parseInt(parsedContent[0]),
+                        parsedContent[1],
+                        Double.parseDouble(parsedContent[2]),
+                        Double.parseDouble(parsedContent[3]));
+                counter++;
+
                 content = bufReader.readLine();
             }
-
-            // Output the information
-            for (Employee employee : employees){
-                if (employee != null) {
-                    println(employee.toString());
-                }
-            }
             bufReader.close();
+        } catch (IOException e) {
+            println("File name cant be found");
+            return;
+        }
+
+        // Get the write file name for the user
+        println("Enter the name of the file you want to write");
+        fileName = input.nextLine();
+
+        // Split the string then get the extension
+        String[] fileExtension = fileName.split("\\.");
+
+        try {
+            FileWriter writer = new FileWriter(fileName);
+            BufferedWriter bufWriter = new BufferedWriter(writer);
+            
+            if (fileExtension[1].equalsIgnoreCase("csv")){
+                writeCSV(bufWriter);
+            } else if (fileExtension[1].equalsIgnoreCase("json")) {
+                writeJSON(bufWriter);
+            }
+        } catch(IOException e){
+            println("INVALID FILE NAME RAAAH");
+        }
     }
+
+
     // Shortcut output method
-    static void println(String message){
+    static void println(String message) {
         System.out.println(message);
     }
+    static void writeCSV(BufferedWriter bufWriter) throws IOException{
+    bufWriter.write("ID | Name | Gross Pay\n");
+    for (Employee employee : employees){
+        if (employee != null) {
+            bufWriter.write(employee.getEmployeeID() + " | " + employee.getName() + " | " + employee.getGrossPay() + "\n");
+        }
+    }
+    bufWriter.close();
+    }
+    static void writeJSON(BufferedWriter bufWriter) throws IOException{
+
+    }
+
 }
