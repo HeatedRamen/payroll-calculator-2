@@ -13,6 +13,7 @@ public class Employee {
         this.payRate = payRate;
     }
 
+    // Setters and Getters
     public void setEmployeeID(int employeeID) {
         this.employeeID = employeeID;
     }
@@ -41,10 +42,12 @@ public class Employee {
         return payRate;
     }
 
+    // Calculate Gross Pay
     public double getGrossPay(){
         return (this.payRate * this.hoursWorked);
     }
 
+    // toString to output information
     @Override
     public String toString() {
         return "Employee ID: " + employeeID +
